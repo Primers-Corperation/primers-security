@@ -29,10 +29,13 @@ jobs:
         id: extract-version
         run: |
           if [[ ${{ github.event_name }} == 'workflow_dispatch' ]]; then
-            echo "version=${{ github.event.inputs.version }}" | sed 's/^v//' >> $GITHUB_OUTPUT
+            version=${{ github.event.inputs.version }}
           else
-            echo "version=${GITHUB_REF#refs/tags/v}" | sed 's/^v//' >> $GITHUB_OUTPUT
+            version=${GITHUB_REF#refs/tags/v}
           fi
+          # Remove 'v' prefix if present and store in GITHUB_OUTPUT
+          echo "version=${version#v}" >> $GITHUB_OUTPUT
+          echo "Extracted version: ${version#v}"
           
       - name: Verify version
         run: |
