@@ -1,0 +1,92 @@
+# Primers Security - Example Configuration
+# Copy this file to ~/.primers/config.yaml and update the values as needed
+
+general:
+  log_level: INFO  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  max_retries: 3
+  timeout: 30  # seconds
+
+# Carrier API Configuration
+carrier_api:
+  enabled: true  # Set to true to enable carrier lookups
+  api_key: your_api_key_here  # Replace with your actual API key
+  api_secret: your_api_secret_here  # Replace with your actual API secret
+  endpoint: https://api.carrier.example.com/v1  # Replace with actual endpoint if different
+  rate_limit: 10  # Requests per minute
+
+# Law Enforcement API Configuration
+law_enforcement:
+  enabled: false  # Set to true to enable law enforcement database lookups
+  api_key: your_leo_api_key  # Replace with your actual LEO API key
+  endpoint: https://api.leo.example.com/v1  # Replace with actual endpoint if different
+  agency_id: your_agency_id  # Your agency identifier
+  officer_id: your_officer_id  # Optional: Your officer identifier
+
+# Offline Tracking Configuration
+offline_tracking:
+  enabled: true  # Always enabled for local network scanning
+  scan_interval: 300  # Seconds between network scans (300 = 5 minutes)
+  max_offline_duration: 86400  # Seconds before considering a device offline (24 hours)
+  interface: auto  # Set to specific interface (e.g., 'eth0', 'wlan0') or 'auto' to detect
+  port_scanning:
+    enabled: true  # Enable port scanning of discovered devices
+    common_ports: [21, 22, 23, 25, 53, 80, 110, 135, 139, 143, 443, 445, 993, 995, 1723, 3306, 3389, 5900, 8080]
+    timeout: 1.0  # Seconds to wait for port response
+
+# Kali Tools Configuration
+# Update these paths if your Kali Linux tools are installed in non-standard locations
+kali_tools:
+  nmap_path: /usr/bin/nmap
+  aircrack_path: /usr/bin/aircrack-ng
+  bettercap_path: /usr/bin/bettercap
+  metasploit_path: /usr/bin/msfconsole
+
+# Output Configuration
+output:
+  default_format: text  # text or json
+  save_location: ~/.primers/output  # Where to save output files
+  max_file_size: 10485760  # 10MB max file size before rotation
+  backup_count: 5  # Number of backup files to keep
+
+# Device Tracking Specific Settings
+device_tracking:
+  # Risk assessment thresholds (0-100)
+  risk_thresholds:
+    high: 70
+    medium: 30
+    low: 0
+  
+  # Cache settings
+  cache_enabled: true
+  cache_ttl: 3600  # 1 hour in seconds
+  
+  # Notification settings
+  notifications:
+    enabled: false
+    email:
+      smtp_server: smtp.example.com
+      smtp_port: 587
+      username: your_email@example.com
+      password: your_email_password
+      from_address: primers@example.com
+      to_addresses: ['admin@example.com']
+    webhook:
+      enabled: false
+      url: https://example.com/webhook
+      secret: your_webhook_secret
+
+# Geolocation Settings
+geolocation:
+  enabled: true
+  provider: maxmind  # maxmind or ipapi
+  maxmind:
+    database_path: /usr/share/GeoIP/GeoLite2-City.mmdb
+  ipapi:
+    api_key: your_ipapi_key  # Required if using ipapi
+
+# Logging Configuration
+logging:
+  file: /var/log/primers/primers.log
+  max_size: 10485760  # 10MB
+  backup_count: 5
+  format: '%(asctime)s - %(name)s - %(levelname)s - %(message)s'

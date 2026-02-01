@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""
+Primers Security - Advanced OSINT and Security Analysis Tool
+"""
+
+import os
+import sys
+import click
+from pathlib import Path
+from typing import Optional
+
+# Add lib directory to path
+sys.path.insert(0, '/usr/local/lib/primers')
+
+# Import core modules
+from hidenomore.modules.phone_lookup import PhoneLookup
+from hidenomore.services.device_tracker import DeviceTracker
+from hidenomore.config.tracking_config import load_config
+
+CONTEXT_SETTINGS = dict(help_option_names=['-h', '--help'])
+
+@click.group(context_settings=CONTEXT_SETTINGS)
+@click.version_option(version='1.0.0')
+def cli():
+    """Primers Security - Advanced OSINT and Security Analysis Tool"""
+    pass
+
+@cli.group()
+def phone():
+    """Phone number analysis and tracking commands"""
+    pass
+
+@phone.command()
+@click.argument('phone_number')
+@click.option('--carrier', is_flag=True, help='Show carrier information')
+@click.option('--location', is_flag=True, help='Show location information')
+@click.option('--risk', is_flag=True, help='Show risk assessment')
+def lookup(phone_number: str, carrier: bool, location: bool, risk: bool):
+    """Look up information about a phone number"""
+    click.echo(f"[+] Looking up phone number: {phone_number}")
+    
+    # Initialize phone lookup
+    phone_lookup = PhoneLookup()
+    
+    try:
+        result = phone_lookup.lookup(phone_number)
+        
+        if not result:
+            click.echo("[!] No information found for this number")
+            return
+            
+        # Display basic information
+        click.echo("\n[+] Basic Information:")
+        click.echo(f"  - Number: {result.get('number', 'N/A')}")
+        click.echo(f"  - Valid: {result.get('valid', False)}")
+        click.echo(f"  - Type: {result.get('type', 'Unknown')}")
+        
+        # Show carrier info if requested
+        if carrier and 'carrier' in result:
+            click.echo("\n[+] Carrier Information:")
+            click.echo(f"  - Name: {result['carrier'].get('name', 'Unknown')}")
+            click.echo(f"  - Country: {result['carrier'].get('country', 'Unknown')}")
+            click.echo(f"  - Network: {result['carrier'].get('network', 'Unknown')}")
+        
+        # Show location if available and requested
+        if location and 'location' in result:
+            loc = result['location']
+            click.echo("\n[+] Location Information:")
+            click.echo(f"  - Country: {loc.get('country', 'Unknown')}")
+            click.echo(f"  - Region: {loc.get('region', 'Unknown')}")
+            click.echo(f"  - City: {loc.get('city', 'Unknown')}")
+            if 'coordinates' in loc:
+                click.echo(f"  - Coordinates: {loc['coordinates']['lat']}, {loc['coordinates']['lon']}")
+        
+        # Show risk assessment if requested
+        if risk and 'risk' in result:
+            risk_data = result['risk']
+            click.echo("\n[+] Risk Assessment:")
+            click.echo(f"  - Score: {risk_data.get('score', 0)}/10")
+            if 'reasons' in risk_data and risk_data['reasons']:
+                click.echo("  - Reasons:")
+                for reason in risk_data['reasons']:
+                    click.echo(f"    - {reason}")
+    
+    except Exception as e:
+        click.echo(f"[!] Error: {str(e)}", err=True)
+        sys.exit(1)
+
+@cli.group()
+device():
+    """Device tracking and analysis commands"""
+    pass
+
+@device.command()
+@click.argument('identifier')
+@click.option('--type', type=click.Choice(['imei', 'meid', 'serial'], case_sensitive=False), 
+              default='imei', help='Type of device identifier')
+@click.option('--carrier', help='Specify carrier for more accurate results')
+@click.option('--output', type=click.Path(), help='Output results to file')
+def track(identifier: str, type: str, carrier: Optional[str], output: Optional[str]):
+    """Track a device by its IMEI, MEID, or serial number"""
+    click.echo(f"[+] Tracking device {type.upper()}: {identifier}")
+    
+    try:
+        # Initialize device tracker
+        config = load_config()
+        tracker = DeviceTracker(config)
+        
+        # Track device
+        result = tracker.track(identifier, identifier_type=type)
+        
+        if not result or not result.success:
+            click.echo("[!] Could not track device")
+            sys.exit(1)
+        
+        # Display results
+        click.echo("\n[+] Device Information:")
+        click.echo(f"  - Type: {result.device_info.type}")
+        click.echo(f"  - Manufacturer: {result.device_info.manufacturer}")
+        click.echo(f"  - Model: {result.device_info.model}")
+        click.echo(f"  - Status: {result.device_info.status}")
+        click.echo(f"  - Last Seen: {result.device_info.last_seen}")
+        
+        if result.location:
+            click.echo("\n[+] Location Information:")
+            click.echo(f"  - Source: {result.location.source}")
+            click.echo(f"  - Timestamp: {result.location.timestamp}")
+            click.echo(f"  - Coordinates: {result.location.latitude}, {result.location.longitude}")
+            click.echo(f"  - Accuracy: {result.location.accuracy}m")
+            if result.location.address:
+                click.echo(f"  - Address: {result.location.address}")
+        
+        # Save to file if requested
+        if output:
+            import json
+            with open(output, 'w') as f:
+                json.dump(result.to_dict(), f, indent=2, default=str)
+            click.echo(f"\n[+] Results saved to {output}")
+    
+    except Exception as e:
+        click.echo(f"[!] Error: {str(e)}", err=True)
+        sys.exit(1)
+
+if __name__ == '__main__':
+    cli()

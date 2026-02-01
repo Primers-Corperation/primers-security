@@ -1,0 +1,9 @@
+#!/bin/bash
+# Stop any running Primers services
+pkill -f "primers" || true
+
+# Remove virtual environment
+rm -rf /opt/primers/venv
+
+# Remove log files
+rm -f /var/log/primers/*.log

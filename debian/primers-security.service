@@ -1,0 +1,27 @@
+[Unit]
+Description=Primers Security Service
+After=network.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/var/lib/primers-security
+ExecStart=/usr/local/bin/primers daemon start
+Restart=on-failure
+RestartSec=5s
+
+# Security options
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/log/primers-security /var/lib/primers-security
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=primers-security
+
+[Install]
+WantedBy=multi-user.target

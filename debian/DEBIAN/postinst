@@ -1,0 +1,23 @@
+#!/bin/bash
+# Create virtual environment
+python3 -m venv /opt/primers/venv
+
+# Activate virtual environment
+. /opt/primers/venv/bin/activate
+
+# Install Python dependencies
+pip install -r /usr/local/lib/primers/requirements.txt
+
+# Create config directory if it doesn't exist
+mkdir -p /etc/primers
+
+# Set executable permissions
+chmod +x /usr/local/bin/primers
+
+# Create log directory
+mkdir -p /var/log/primers
+chown -R root:root /var/log/primers
+chmod 755 /var/log/primers
+
+echo "Primers Security has been successfully installed!"
+echo "Run 'primers --help' to get started."

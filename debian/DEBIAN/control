@@ -1,0 +1,10 @@
+Package: primers-security
+Version: 1.0.0
+Section: security
+Priority: optional
+Architecture: all
+Depends: python3, python3-pip, python3-venv
+Maintainer: Primers Security Team <security@primers.xyz>
+Description: Primers Security - Advanced OSINT and Security Analysis Tool
+ A comprehensive security analysis and OSINT tool with advanced tracking
+ and monitoring capabilities for security professionals.
