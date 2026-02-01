@@ -1,0 +1,69 @@
+version: 2
+updates:
+  # Enable version updates for GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # Assign reviewers for GitHub Actions updates
+    reviewers:
+      - "primers-security/security-team"
+    labels:
+      - "dependencies"
+      - "github-actions"
+
+  # Enable version updates for pip
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # Only allow updates to the dependency groups specified in pyproject.toml
+    versioning-strategy: "increase-if-necessary"
+    reviewers:
+      - "primers-security/security-team"
+    labels:
+      - "dependencies"
+      - "python"
+
+  # Enable version updates for Docker
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    reviewers:
+      - "primers-security/devops"
+    labels:
+      - "dependencies"
+      - "docker"
+
+  # Enable version updates for npm (if you have any JavaScript/TypeScript)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    reviewers:
+      - "primers-security/frontend"
+    labels:
+      - "dependencies"
+      - "javascript"
+
+# Configuration for security updates
+security-updates:
+  # Enable security updates
+  enabled: true
+  # Apply security updates for all package ecosystems
+  package-ecosystems: ["github-actions", "pip", "docker", "npm"]
+  # Automatically create pull requests for security updates
+  pull-request-branch:
+    # Use a separate branch for security updates
+    name: "dependabot/security-updates"
+    # Auto-merge security patches with passing CI
+    auto-merge: true
+  # Notify the security team about critical vulnerabilities
+  security-advisories:
+    enabled: true
+    reviewers:
+      - "primers-security/security-team"
+    labels:
+      - "security"
+      - "dependencies"

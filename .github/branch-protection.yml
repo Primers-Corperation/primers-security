@@ -1,0 +1,113 @@
+# Branch protection rules for the repository
+# Applies to both main and develop branches
+
+# Main branch protection rules
+main:
+  # Require pull request reviews before merging
+  required_pull_request_reviews:
+    required_approving_review_count: 1
+    require_code_owner_reviews: true
+    dismiss_stale_reviews: true
+    require_last_push_approval: true
+    dismissal_restrictions: {}
+
+  # Require status checks to pass before merging
+  required_status_checks:
+    strict: true  # Require branches to be up to date before merging
+    contexts:
+      - lint
+      - test
+      - build
+      - security
+
+  # Enforce branch protection rules
+  enforce_admins: false  # Don't apply these rules to admins
+  required_linear_history: true
+  allow_force_pushes: false
+  allow_deletions: false
+  required_conversation_resolution: true
+  lock_branch: false
+  allow_fork_syncing: true
+  restrictions: null  # No restrictions on who can push to matching branches
+
+# Develop branch protection rules
+develop:
+  # Require pull request reviews before merging
+  required_pull_request_reviews:
+    required_approving_review_count: 1
+    require_code_owner_reviews: false
+    dismiss_stale_reviews: true
+    require_last_push_approval: true
+
+  # Require status checks to pass before merging
+  required_status_checks:
+    strict: true
+    contexts:
+      - lint
+      - test
+      - build
+
+  # Enforce branch protection rules
+  enforce_admins: false
+  required_linear_history: true
+  allow_force_pushes: false
+  allow_deletions: false
+  required_conversation_resolution: true
+  lock_branch: false
+  allow_fork_syncing: true
+  restrictions: null
+
+# Feature branch protection (pattern matching)
+"feature/*":
+  # No required reviews for feature branches
+  required_pull_request_reviews: null
+  
+  # Require status checks to pass before merging
+  required_status_checks:
+    strict: false
+    contexts:
+      - lint
+      - test
+
+  # Enforce basic branch protection
+  enforce_admins: false
+  required_linear_history: true
+  allow_force_pushes: true  # Allow force pushes to feature branches
+  allow_deletions: true
+  required_conversation_resolution: false
+  lock_branch: false
+  allow_fork_syncing: true
+  restrictions: null
+
+# Release branch protection (pattern matching)
+"release/*":
+  # Require pull request reviews before merging
+  required_pull_request_reviews:
+    required_approving_review_count: 2
+    require_code_owner_reviews: true
+    dismiss_stale_reviews: true
+    require_last_push_approval: true
+
+  # Require all status checks to pass
+  required_status_checks:
+    strict: true
+    contexts:
+      - lint
+      - test
+      - build
+      - security
+      - release
+
+  # Strict protection for release branches
+  enforce_admins: false
+  required_linear_history: true
+  allow_force_pushes: false
+  allow_deletions: false
+  required_conversation_resolution: true
+  lock_branch: true
+  allow_fork_syncing: false
+  restrictions:
+    users: []
+    teams:
+      - "primers-security/core"
+      - "primers-security/release-managers"
