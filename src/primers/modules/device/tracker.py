@@ -145,22 +145,9 @@ class DeviceTracker:
             include_risk_assessment: Whether to include risk assessment
             
         Returns:
-            Dict containing the tracking results
+            TrackingResult object containing the tracking results
         """
-        result = {
-            'success': False,
-            'identifier': identifier,
-            'identifier_type': identifier_type,
-            'device_info': None,
-            'location': None,
-            'carrier_info': None,
-            'law_enforcement_info': None,
-            'threat_indicators': [],
-            'risk_score': 0,
-            'risk_level': 'low',
-            'sources': [],
-            'metadata': {}
-        }
+        result = TrackingResult()
         
         try:
             # Track using all available methods in parallel
@@ -210,22 +197,22 @@ class DeviceTracker:
             
             # Calculate risk score if requested
             if include_risk_assessment:
-                result['risk_score'] = calculate_risk_score(result['threat_indicators'])
+                result.risk_score = calculate_risk_score(result.threat_indicators)
                 
                 # Set risk level based on score
-                if result['risk_score'] >= 70:
-                    result['risk_level'] = "high"
-                elif result['risk_score'] >= 30:
-                    result['risk_level'] = "medium"
+                if result.risk_score >= 70:
+                    result.risk_level = "high"
+                elif result.risk_score >= 30:
+                    result.risk_level = "medium"
                 else:
-                    result['risk_level'] = "low"
+                    result.risk_level = "low"
             
-            result['success'] = True
+            result.success = True
             
         except Exception as e:
             logger.error(f"Error tracking device: {str(e)}", exc_info=True)
-            result['error'] = str(e)
-            result['success'] = False
+            result.error = str(e)
+            result.success = False
         
         return result
     
