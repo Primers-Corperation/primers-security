@@ -54,6 +54,44 @@ class TrackingResult:
     sources: List[str] = field(default_factory=list)
     error: Optional[str] = None
 
+def calculate_risk_score(threats: List[Dict[str, Any]]) -> float:
+    """
+    Calculate a risk score based on threat indicators.
+    
+    Args:
+        threats: List of threat indicators with 'severity' and 'type' keys
+        
+    Returns:
+        float: Risk score between 0 and 100
+    """
+    if not threats:
+        return 0.0
+        
+    # Base scores for different severity levels
+    severity_scores = {
+        'low': 20.0,
+        'medium': 50.0,
+        'high': 80.0,
+        'critical': 100.0
+    }
+    
+    # Calculate base score based on highest severity threat
+    max_severity_score = 0.0
+    for threat in threats:
+        severity = threat.get('severity', 'low').lower()
+        score = severity_scores.get(severity, 0.0)
+        if score > max_severity_score:
+            max_severity_score = score
+    
+    # Apply multipliers for multiple threats
+    threat_count = len(threats)
+    if threat_count > 1:
+        # Cap the multiplier at 2x for multiple threats
+        multiplier = min(1.0 + (threat_count * 0.1), 2.0)
+        max_severity_score = min(max_severity_score * multiplier, 100.0)
+    
+    return min(max_severity_score, 100.0)
+
 class DeviceTracker:
     """Main class for device tracking functionality."""
     
@@ -170,10 +208,17 @@ class DeviceTracker:
                                 else:
                                     result[field] = r[field]
             
-            # Calculate risk score if needed
+            # Calculate risk score if requested
             if include_risk_assessment:
-                result['risk_score'] = self._calculate_risk_score(result)
-                result['risk_level'] = self._get_risk_level(result['risk_score'])
+                result['risk_score'] = calculate_risk_score(result['threat_indicators'])
+                
+                # Set risk level based on score
+                if result['risk_score'] >= 70:
+                    result['risk_level'] = "high"
+                elif result['risk_score'] >= 30:
+                    result['risk_level'] = "medium"
+                else:
+                    result['risk_level'] = "low"
             
             result['success'] = True
             
