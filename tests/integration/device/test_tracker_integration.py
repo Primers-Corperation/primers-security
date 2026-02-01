@@ -102,7 +102,7 @@ class TestDeviceTrackerIntegration(unittest.TestCase):
     
     @unittest.skip("Requires real API keys and network access")
     def test_real_carrier_lookup(self):
-        ""Test real carrier lookup (requires API key)."""
+        """Test real carrier lookup (requires API key)."""
         if not self.config['carrier_api'].get('enabled', False):
             self.skipTest("Carrier API not enabled in test config")
         
