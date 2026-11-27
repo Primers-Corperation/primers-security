@@ -2,7 +2,7 @@
 Offline Tracking Integration for Primers Security
 
 Provides functionality to track devices when they're not connected to cellular networks
-by leveraging WiFi, Bluetooth, and other offline finding technologies.
+using WiFi, Bluetooth, and other offline finding technologies.
 """
 
 import logging
